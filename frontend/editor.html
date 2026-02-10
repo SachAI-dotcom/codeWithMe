@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeWithMe - Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e1e1e;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        #header {
+            background: #2d2d30;
+            padding: 15px 20px;
+            border-bottom: 2px solid #007acc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #header h2 {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        #languageSelector {
+            padding: 8px 15px;
+            background: #3c3c3c;
+            color: #fff;
+            border: 1px solid #007acc;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        #runBtn {
+            padding: 8px 20px;
+            background: #16825d;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        #runBtn:hover {
+            background: #1a9c6f;
+        }
+
+        #mainContainer {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* User List Sidebar */
+        #userList {
+            width: 200px;
+            background: #252526;
+            border-right: 1px solid #3c3c3c;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        #userList h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #007acc;
+        }
+
+        #users {
+            list-style: none;
+        }
+
+        #users li {
+            padding: 8px;
+            margin-bottom: 5px;
+            background: #2d2d30;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* Middle Section (Editor + Output) */
+        #editorSection {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #editor {
+            flex: 1;
+            height: 60%;
+        }
+
+        #outputSection {
+            height: 40%;
+            background: #1e1e1e;
+            border-top: 2px solid #3c3c3c;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #outputTabs {
+            background: #2d2d30;
+            padding: 10px 15px;
+            border-bottom: 1px solid #3c3c3c;
+            display: flex;
+            gap: 10px;
+        }
+
+        .output-tab {
+            padding: 8px 15px;
+            background: #3c3c3c;
+            border: none;
+            color: #858585;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            font-size: 13px;
+        }
+
+        .output-tab.active {
+            background: #1e1e1e;
+            color: #fff;
+            border-bottom: 2px solid #007acc;
+        }
+
+        #testCaseInput {
+            display: none;
+            padding: 15px;
+            background: #1e1e1e;
+            flex: 1;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #testCaseInput.active {
+            display: flex;
+        }
+
+        #testCaseInput label {
+            font-size: 13px;
+            color: #858585;
+            margin-bottom: 5px;
+        }
+
+        #testCaseInput textarea {
+            flex: 1;
+            padding: 10px;
+            background: #2d2d30;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+            color: #fff;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            resize: none;
+        }
+
+        #testCaseInput textarea:focus {
+            outline: none;
+            border-color: #007acc;
+        }
+
+        #outputDisplay {
+            display: none;
+            padding: 15px;
+            background: #1e1e1e;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        #outputDisplay.active {
+            display: block;
+        }
+
+        #outputContent {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            color: #d4d4d4;
+        }
+
+        #outputContent.error {
+            color: #f48771;
+        }
+
+        #outputContent.success {
+            color: #4ec9b0;
+        }
+
+        /* Chat Sidebar */
+        #chatContainer {
+            width: 300px;
+            background: #252526;
+            border-left: 1px solid #3c3c3c;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chatContainer h3 {
+            font-size: 14px;
+            padding: 15px;
+            color: #007acc;
+            border-bottom: 1px solid #3c3c3c;
+        }
+
+        #chatMessages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 8px;
+            background: #2d2d30;
+            border-radius: 4px;
+        }
+
+        .chat-message .username {
+            color: #4ec9b0;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .chat-message .text {
+            color: #d4d4d4;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        #chatInputContainer {
+            padding: 15px;
+            border-top: 1px solid #3c3c3c;
+            display: flex;
+            gap: 10px;
+        }
+
+        #chatInput {
+            flex: 1;
+            padding: 10px;
+            background: #3c3c3c;
+            border: 1px solid #007acc;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        #chatInput:focus {
+            outline: none;
+            border-color: #0098ff;
+        }
+
+        #sendBtn {
+            padding: 10px 20px;
+            background: #007acc;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #sendBtn:hover {
+            background: #0098ff;
+        }
+
+        .system-message {
+            padding: 8px;
+            margin-bottom: 10px;
+            background: #2d2d30;
+            border-left: 3px solid #4ec9b0;
+            font-size: 12px;
+            color: #858585;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div id="header">
+        <h2>Room: <span id="roomName"></span></h2>
+        <div class="header-right">
+            <select id="languageSelector">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+            </select>
+            <button id="runBtn" onclick="runCode()">▶ Run Code</button>
+        </div>
+    </div>
+
+    <!-- Main container -->
+    <div id="mainContainer">
+        <!-- User list -->
+        <div id="userList">
+            <h3>👥 Users Online</h3>
+            <ul id="users"></ul>
+        </div>
+
+        <!-- Editor and Output Section -->
+        <div id="editorSection">
+            <!-- Monaco Editor -->
+            <div id="editor"></div>
+
+            <!-- Output Section -->
+            <div id="outputSection">
+                <div id="outputTabs">
+                    <button class="output-tab active" onclick="switchTab('input')">Input</button>
+                    <button class="output-tab" onclick="switchTab('output')">Output</button>
+                </div>
+
+                <!-- Test Case Input -->
+                <div id="testCaseInput" class="active">
+                    <label>Test Input (stdin):</label>
+                    <textarea id="inputTextarea" placeholder="Enter test input here...
+Example:
+5
+10"></textarea>
+                </div>
+
+                <!-- Output Display -->
+                <div id="outputDisplay">
+                    <div id="outputContent">Run code to see output...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat -->
+        <div id="chatContainer">
+            <h3>💬 Chat</h3>
+            <div id="chatMessages"></div>
+            <div id="chatInputContainer">
+                <input type="text" id="chatInput" placeholder="Type a message...">
+                <button id="sendBtn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monaco Editor from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    
+    <script>
+        // Get data from localStorage
+        const username = localStorage.getItem('username');
+        const roomId = localStorage.getItem('roomId');
+        const password = localStorage.getItem('password');
+
+        // If no data, redirect back to join page
+        if (!username || !roomId || !password) {
+            window.location.href = 'index.html';
+        }
+
+        // Display room name
+        document.getElementById('roomName').textContent = roomId;
+
+        let editor;
+        let ws;
+        let isRemoteChange = false;
+
+        // Switch between Input/Output tabs
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.output-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'input') {
+                tabs[0].classList.add('active');
+                document.getElementById('testCaseInput').classList.add('active');
+                document.getElementById('outputDisplay').classList.remove('active');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('outputDisplay').classList.add('active');
+                document.getElementById('testCaseInput').classList.remove('active');
+            }
+        }
+
+        // Run code function
+        function runCode() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                alert('Not connected to server');
+                return;
+            }
+
+            const code = editor.getValue();
+            const language = document.getElementById('languageSelector').value;
+            const input = document.getElementById('inputTextarea').value;
+
+            // Switch to output tab
+            switchTab('output');
+            document.getElementById('outputContent').textContent = 'Running code...';
+            document.getElementById('outputContent').className = '';
+
+            // Send run-code message
+            ws.send(JSON.stringify({
+                type: 'run-code',
+                roomId: roomId,
+                code: code,
+                language: language,
+                input: input
+            }));
+        }
+
+        // Load Monaco Editor
+        require.config({ 
+            paths: { 
+                vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' 
+            } 
+        });
+
+        require(['vs/editor/editor.main'], function() {
+            // Create the editor
+            editor = monaco.editor.create(document.getElementById('editor'), {
+                value: '// Connecting to server...',
+                language: 'javascript',
+                theme: 'vs-dark',
+                automaticLayout: true,
+                fontSize: 14,
+                minimap: { enabled: true },
+                scrollBeyondLastLine: false
+            });
+
+            console.log('Monaco Editor loaded!');
+
+            // Listen for code changes
+            editor.onDidChangeModelContent(function(e) {
+                if (!isRemoteChange && ws && ws.readyState === WebSocket.OPEN) {
+                    const code = editor.getValue();
+                    ws.send(JSON.stringify({
+                        type: 'code-change',
+                        roomId: roomId,
+                        code: code
+                    }));
+                }
+            });
+
+            // After editor is ready, connect to WebSocket
+            connectToServer();
+        });
+
+        // Connect to WebSocket server
+        function connectToServer() {
+            ws = new WebSocket('ws://localhost:8081');
+            
+            ws.onopen = function() {
+                console.log('Connected to server!');
+                addSystemMessage('Connected to server');
+                
+                // Send join-room message
+                ws.send(JSON.stringify({
+                    type: 'join-room',
+                    username: username,
+                    roomId: roomId,
+                    password: password
+                }));
+            };
+            
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                console.log('Received:', data);
+                
+                if (data.type === 'room-joined') {
+                    // Set editor code
+                    isRemoteChange = true;
+                    editor.setValue(data.code);
+                    isRemoteChange = false;
+                    
+                    // Set language
+                    monaco.editor.setModelLanguage(editor.getModel(), data.language);
+                    document.getElementById('languageSelector').value = data.language;
+                    
+                    // Update user list
+                    updateUserList(data.users);
+                    
+                    // Show chat history
+                    data.chatHistory.forEach(msg => {
+                        addChatMessage(msg.username, msg.message);
+                    });
+                    
+                    addSystemMessage(`Joined room: ${roomId}`);
+                    
+                } else if (data.type === 'code-update') {
+                    // Update editor with new code
+                    isRemoteChange = true;
+                    editor.setValue(data.code);
+                    isRemoteChange = false;
+                    
+                } else if (data.type === 'chat-message') {
+                    // Add message to chat
+                    addChatMessage(data.username, data.message);
+                    
+                } else if (data.type === 'language-change') {
+                    // Change editor language
+                    monaco.editor.setModelLanguage(editor.getModel(), data.language);
+                    document.getElementById('languageSelector').value = data.language;
+                    addSystemMessage(`Language changed to ${data.language}`);
+                    
+                } else if (data.type === 'user-joined') {
+                    // Add system message
+                    addSystemMessage(`${data.username} joined the room`);
+                    addUserToList(data.username);
+                    
+                } else if (data.type === 'user-left') {
+                    // Remove user from list
+                    addSystemMessage(`${data.username} left the room`);
+                    removeUserFromList(data.username);
+                    
+                } else if (data.type === 'code-output') {
+                    // Display code output
+                    const outputContent = document.getElementById('outputContent');
+                    outputContent.textContent = data.output;
+                    outputContent.className = data.success ? 'success' : 'error';
+                    switchTab('output');
+                    
+                } else if (data.type === 'error') {
+                    // Show error and redirect back
+                    alert(data.message);
+                    window.location.href = 'index.html';
+                }
+            };
+
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                addSystemMessage('Connection error');
+            };
+
+            ws.onclose = function() {
+                console.log('Disconnected from server');
+                addSystemMessage('Disconnected from server');
+            };
+        }
+
+        // Update user list
+        function updateUserList(users) {
+            const userList = document.getElementById('users');
+            userList.innerHTML = '';
+            users.forEach(user => {
+                const li = document.createElement('li');
+                li.textContent = user;
+                li.id = 'user-' + user;
+                userList.appendChild(li);
+            });
+        }
+
+        // Add user to list
+        function addUserToList(user) {
+            const userList = document.getElementById('users');
+            const li = document.createElement('li');
+            li.textContent = user;
+            li.id = 'user-' + user;
+            userList.appendChild(li);
+        }
+
+        // Remove user from list
+        function removeUserFromList(user) {
+            const userElement = document.getElementById('user-' + user);
+            if (userElement) {
+                userElement.remove();
+            }
+        }
+
+        // Add chat message
+        function addChatMessage(username, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            messageDiv.innerHTML = `
+                <div class="username">${username}</div>
+                <div class="text">${message}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+       
+        function addSystemMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'system-message';
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+       
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message && ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'chat-message',
+                    username: username,
+                    roomId: roomId,
+                    message: message
+                }));
+                input.value = '';
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+        });
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageSelector = document.getElementById('languageSelector');
+            if (languageSelector) {
+                languageSelector.addEventListener('change', function(e) {
+                    const newLanguage = e.target.value;
+                    monaco.editor.setModelLanguage(editor.getModel(), newLanguage);
+                    
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({
+                            type: 'language-change',
+                            roomId: roomId,
+                            language: newLanguage
+                        }));
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
